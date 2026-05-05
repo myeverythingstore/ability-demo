@@ -20,13 +20,15 @@ export function SiteHeader() {
       }
     >
       <div className="mx-auto max-w-6xl px-6 py-4 flex items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-2">
-          <span className="inline-block w-7 h-7 rounded-md bg-slate-900 text-white text-xs font-bold flex items-center justify-center">
-            M
-          </span>
-          <span className="font-semibold tracking-tight">My Everything Store</span>
+        <Link href="/" className="flex items-center gap-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="https://myeverythingstore.ca/cdn/shop/files/New_Logo_Store.jpg?v=1733245396&width=200"
+            alt="My Everything Store"
+            className="h-8 md:h-10 w-auto"
+          />
           {isBackOffice && (
-            <span className="ml-2 text-xs uppercase tracking-wider px-2 py-0.5 rounded bg-slate-900 text-white">
+            <span className="text-xs uppercase tracking-wider px-2 py-0.5 rounded bg-slate-900 text-white">
               {pathname?.startsWith('/admin') ? 'Admin' : 'Seller'}
             </span>
           )}
