@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm view *)",
+      "Bash(npx --yes create-next-app@latest . --typescript --tailwind --app --eslint --src-dir=false --turbopack --import-alias \"@/*\" --no-git --skip-install --use-npm --yes)"
+    ]
+  }
+}
