@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { SiteHeader } from '../components/SiteHeader';
 import { useOrders } from '../components/useOrders';
-import { ABILITY_STORES, formatCurrency, formatDate } from '@/lib/stores';
+import { ABILITY_STORES, RoutedBy, formatCurrency, formatDate } from '@/lib/stores';
 
 export default function AdminPage() {
   const { orders, hydrated } = useOrders();
@@ -17,11 +17,15 @@ export default function AdminPage() {
     const gmv = orders.reduce((s, o) => s + o.price, 0);
     const commission = orders.reduce((s, o) => s + o.mesCommission, 0);
     const payouts = orders.reduce((s, o) => s + o.storePayout, 0);
+    const customerRouted = orders.filter((o) => o.routedBy === 'customer').length;
+    const overrideRate = orders.length === 0 ? 0 : customerRouted / orders.length;
     return {
       thisMonthCount: thisMonth.length,
       gmv,
       commission,
       payouts,
+      customerRouted,
+      overrideRate,
     };
   }, [orders]);
 
@@ -50,7 +54,7 @@ export default function AdminPage() {
             </h1>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 mb-6">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 mb-3">
             <Kpi label="Orders this month" value={String(stats.thisMonthCount)} />
             <Kpi label="Total GMV" value={formatCurrency(stats.gmv)} />
             <Kpi
@@ -59,6 +63,14 @@ export default function AdminPage() {
             />
             <Kpi label="Store payouts (85%)" value={formatCurrency(stats.payouts)} />
           </div>
+          <p className="text-xs text-slate-500 mb-6">
+            Customer override rate:{' '}
+            <span className="font-mono text-slate-700">
+              {Math.round(stats.overrideRate * 100)}%
+            </span>{' '}
+            ({stats.customerRouted} of {orders.length}) chose a non-default
+            fulfilling store.
+          </p>
 
           <div className="grid gap-6 lg:grid-cols-3">
             <section className="lg:col-span-2 rounded-xl border border-slate-300 bg-white overflow-hidden">
@@ -77,6 +89,7 @@ export default function AdminPage() {
                       <Th>Order #</Th>
                       <Th>Fulfilling store</Th>
                       <Th>Customer city</Th>
+                      <Th>Routed</Th>
                       <Th right>Total</Th>
                       <Th right>MES 15%</Th>
                       <Th right>Store 85%</Th>
@@ -101,6 +114,9 @@ export default function AdminPage() {
                           </Td>
                           <Td>
                             {o.customer.city}, {o.customer.province}
+                          </Td>
+                          <Td>
+                            <RoutedPill routedBy={o.routedBy} />
                           </Td>
                           <Td right mono>
                             {formatCurrency(o.price)}
@@ -226,6 +242,23 @@ function StatusPill({ status }: { status: 'NEW' | 'SHIPPED' }) {
       }
     >
       {status}
+    </span>
+  );
+}
+
+function RoutedPill({ routedBy }: { routedBy: RoutedBy }) {
+  const isAuto = routedBy === 'auto';
+  const cls = isAuto
+    ? 'bg-slate-100 text-slate-700 border-slate-200'
+    : 'bg-indigo-100 text-indigo-800 border-indigo-200';
+  return (
+    <span
+      className={
+        'inline-block rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap ' +
+        cls
+      }
+    >
+      {isAuto ? 'Auto (closest)' : 'Customer chose'}
     </span>
   );
 }

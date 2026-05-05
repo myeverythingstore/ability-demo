@@ -4,19 +4,27 @@ import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { SiteHeader } from '../components/SiteHeader';
 import { useSimulatedLocation } from '../components/useSimulatedLocation';
+import { useStoreSelection } from '../components/useStoreSelection';
 import { useOrders } from '../components/useOrders';
 import {
   PRODUCT,
   buildOrder,
   formatCurrency,
+  getStoreById,
   nearestStore,
 } from '@/lib/stores';
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { location, hydrated } = useSimulatedLocation();
+  const { location, hydrated: locHydrated } = useSimulatedLocation();
+  const { selectedStoreId, hydrated: selHydrated } = useStoreSelection();
+  const hydrated = locHydrated && selHydrated;
   const { addOrder } = useOrders();
-  const { store } = useMemo(() => nearestStore(location), [location]);
+
+  const defaultStore = useMemo(() => nearestStore(location).store, [location]);
+  const overrideStore = selectedStoreId ? getStoreById(selectedStoreId) : null;
+  const fulfillingStore = overrideStore ?? defaultStore;
+  const isCustomerChoice = !!overrideStore && overrideStore.id !== defaultStore.id;
 
   const [name, setName] = useState('Pat Customer');
   const [address, setAddress] = useState('');
@@ -35,7 +43,8 @@ export default function CheckoutPage() {
         province: location.province,
         address: effectiveAddress,
       },
-      fulfillingStore: store,
+      fulfillingStore,
+      routedBy: isCustomerChoice ? 'customer' : 'auto',
     });
     addOrder(order);
     router.push('/order-confirmed');
@@ -119,11 +128,21 @@ export default function CheckoutPage() {
                 Fulfilled by
               </p>
               <p className="font-semibold text-slate-900">
-                {hydrated ? store.name : '—'}
+                {hydrated ? fulfillingStore.name : '—'}
               </p>
               <p className="text-sm text-gray-700 mt-1">
-                {hydrated ? `${store.city}, ${store.province}` : ''}
+                {hydrated
+                  ? `${fulfillingStore.city}, ${fulfillingStore.province}`
+                  : ''}
               </p>
+              {hydrated && (
+                <p className="text-xs text-gray-600 mt-2">
+                  Routing:{' '}
+                  <span className="font-medium">
+                    {isCustomerChoice ? 'Customer chose' : 'Auto (closest)'}
+                  </span>
+                </p>
+              )}
             </div>
 
             <button

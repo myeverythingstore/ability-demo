@@ -15,7 +15,23 @@
       "mcp__Claude_in_Chrome__browser_batch",
       "mcp__Claude_in_Chrome__navigate",
       "Bash(git add *)",
-      "Bash(git -c user.email=\"demo@ability-demo.local\" -c user.name=\"ability-demo\" commit -m \"Build Ability Members demo: product, checkout, dashboards, geo-routing\")"
+      "Bash(git -c user.email=\"demo@ability-demo.local\" -c user.name=\"ability-demo\" commit -m \"Build Ability Members demo: product, checkout, dashboards, geo-routing\")",
+      "Bash(winget install *)",
+      "Bash(winget search *)",
+      "Bash(npm root *)",
+      "Bash(vercel --version)",
+      "Bash(powershell.exe -NoProfile -Command \"& { gh --version | Select-Object -First 1; vercel --version }\")",
+      "Bash(\"/c/Program Files/GitHub CLI/gh.exe\" --version)",
+      "Bash(git -c user.email=\"demo@ability-demo.local\" -c user.name=\"ability-demo\" commit -m \"feat: real logo + real product image\")",
+      "Bash(git ls-remote *)",
+      "Bash(git push *)",
+      "Bash(vercel ls *)",
+      "Bash(curl -sIL -o /dev/null -w \"%{http_code} %{url_effective}\" \"https://ability-demo.vercel.app\")",
+      "Bash(curl -s \"https://ability-demo.vercel.app\")",
+      "Bash(curl -s -o /tmp/h.html -w \"%{http_code}\" http://localhost:3000/)",
+      "Read(//tmp/**)",
+      "Bash(grep -oE \"★4\\\\.[0-9]|Ships in [1-4] day|\\\\\\\\[Default\\\\\\\\]|Reset to default\" /tmp/h.html)",
+      "Bash(git -c user.email=\"demo@ability-demo.local\" -c user.name=\"ability-demo\" commit -m \"feat: customer can choose fulfilling store; default is closest with stock\")"
     ]
   }
 }

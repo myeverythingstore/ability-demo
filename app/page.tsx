@@ -1,14 +1,38 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo } from 'react';
+import { ChevronDown } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { SiteHeader } from './components/SiteHeader';
 import { useSimulatedLocation } from './components/useSimulatedLocation';
-import { PRODUCT, formatCurrency, nearestStore } from '@/lib/stores';
+import { useStoreSelection } from './components/useStoreSelection';
+import {
+  PRODUCT,
+  formatCurrency,
+  formatDistance,
+  formatShipDays,
+  nearestStore,
+  storesByDistance,
+} from '@/lib/stores';
 
 export default function HomePage() {
-  const { location, hydrated } = useSimulatedLocation();
-  const { store, distanceKm } = useMemo(() => nearestStore(location), [location]);
+  const { location, hydrated: locHydrated } = useSimulatedLocation();
+  const { selectedStoreId, setSelectedStoreId, hydrated: selHydrated } =
+    useStoreSelection();
+  const hydrated = locHydrated && selHydrated;
+
+  const ranked = useMemo(() => storesByDistance(location), [location]);
+  const defaultEntry = useMemo(() => nearestStore(location), [location]);
+  const defaultId = defaultEntry.store.id;
+
+  const currentEntry =
+    (selectedStoreId && ranked.find((r) => r.store.id === selectedStoreId)) ||
+    ranked[0];
+  const currentStore = currentEntry.store;
+  const currentDistance = currentEntry.distanceKm;
+  const isOverridden = !!selectedStoreId && selectedStoreId !== defaultId;
+
+  const [open, setOpen] = useState(false);
 
   return (
     <>
@@ -55,18 +79,98 @@ export default function HomePage() {
                 Ships from
               </p>
               <p className="font-semibold text-slate-900">
-                {hydrated ? store.name : '—'}
+                {hydrated ? currentStore.name : '—'}
               </p>
               <p className="text-sm text-gray-700">
                 {hydrated
-                  ? `${store.city}, ${store.province} — ${Math.round(
-                      distanceKm,
-                    )} km from ${location.city}`
+                  ? `${currentStore.city}, ${currentStore.province} · ${formatDistance(currentDistance)} away · In stock · ${formatShipDays(currentStore.shipDays)}`
                   : 'Calculating distance…'}
               </p>
-              <p className="text-xs text-gray-500 mt-2">
-                Order routed automatically to the nearest Ability member store with
-                stock on hand.
+
+              <button
+                type="button"
+                onClick={() => setOpen((v) => !v)}
+                className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-slate-700 hover:text-slate-900"
+                aria-expanded={open}
+              >
+                Change fulfilling store
+                <ChevronDown
+                  className={
+                    'w-4 h-4 transition-transform ' + (open ? 'rotate-180' : '')
+                  }
+                />
+              </button>
+
+              <div
+                className={
+                  'grid transition-all duration-200 ease-out ' +
+                  (open ? 'grid-rows-[1fr] mt-4' : 'grid-rows-[0fr]')
+                }
+              >
+                <div className="overflow-hidden">
+                  <ul className="space-y-2">
+                    {ranked.map(({ store, distanceKm }) => {
+                      const isSelected = store.id === currentStore.id;
+                      const isDefault = store.id === defaultId;
+                      return (
+                        <li key={store.id}>
+                          <label
+                            className={
+                              'flex items-start gap-3 rounded-lg border p-3 cursor-pointer transition-colors ' +
+                              (isSelected
+                                ? 'border-green-500 bg-green-50'
+                                : 'border-gray-200 bg-white hover:bg-slate-50')
+                            }
+                          >
+                            <input
+                              type="radio"
+                              name="fulfilling-store"
+                              value={store.id}
+                              checked={isSelected}
+                              onChange={() =>
+                                setSelectedStoreId(isDefault ? null : store.id)
+                              }
+                              className="mt-1 accent-green-600"
+                            />
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center justify-between gap-2 flex-wrap">
+                                <span className="font-medium text-slate-900">
+                                  {store.name}
+                                </span>
+                                {isDefault && (
+                                  <span className="text-xs font-semibold text-green-700">
+                                    [Default]
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-sm text-gray-600">
+                                {store.city}, {store.province} ·{' '}
+                                {formatDistance(distanceKm)} · ★{store.rating.toFixed(1)} ·{' '}
+                                {formatShipDays(store.shipDays)}
+                              </p>
+                            </div>
+                          </label>
+                        </li>
+                      );
+                    })}
+                  </ul>
+
+                  {isOverridden && (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedStoreId(null)}
+                      className="mt-3 text-xs text-slate-600 hover:text-slate-900 underline underline-offset-2"
+                    >
+                      Reset to default
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <p className="text-xs text-gray-500 mt-3">
+                {isOverridden
+                  ? 'Customer override — order will ship from the store you selected.'
+                  : 'Default: closest Ability member store with stock on hand.'}
               </p>
             </div>
 
@@ -84,7 +188,8 @@ export default function HomePage() {
             One catalog, fulfilled by the Ability member closest to your customer.
           </Card>
           <Card title="Geo-routed at checkout">
-            Each order is matched to the nearest store with on-hand inventory.
+            Each order is matched to the nearest store with on-hand inventory —
+            customers can override.
           </Card>
           <Card title="85% to the store">
             Members keep the majority of the sale. MES handles storefront, payments

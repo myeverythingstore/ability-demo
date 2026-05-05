@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Order, SEEDED_ORDERS } from '@/lib/stores';
 
-const KEY = 'mes_orders';
+const KEY = 'mes_orders_v2';
 const LATEST_KEY = 'mes_latest_order_id';
 const EVENT = 'mes:orders-changed';
 
