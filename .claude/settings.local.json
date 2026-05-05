@@ -2,7 +2,20 @@
   "permissions": {
     "allow": [
       "Bash(npm view *)",
-      "Bash(npx --yes create-next-app@latest . --typescript --tailwind --app --eslint --src-dir=false --turbopack --import-alias \"@/*\" --no-git --skip-install --use-npm --yes)"
+      "Bash(npx --yes create-next-app@latest . --typescript --tailwind --app --eslint --src-dir=false --turbopack --import-alias \"@/*\" --no-git --skip-install --use-npm --yes)",
+      "Bash(npm install *)",
+      "Bash(npx tsc *)",
+      "Bash(echo \"EXIT: $?\")",
+      "Bash(npm run *)",
+      "Bash(curl -s -o /tmp/resp.html -w '%{http_code}' http://localhost:3000__TRACKED_VAR__)",
+      "Bash(node --input-type=module -e ' *)",
+      "Bash(node -e ' *)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3000/)",
+      "mcp__Claude_in_Chrome__tabs_context_mcp",
+      "mcp__Claude_in_Chrome__browser_batch",
+      "mcp__Claude_in_Chrome__navigate",
+      "Bash(git add *)",
+      "Bash(git -c user.email=\"demo@ability-demo.local\" -c user.name=\"ability-demo\" commit -m \"Build Ability Members demo: product, checkout, dashboards, geo-routing\")"
     ]
   }
 }
